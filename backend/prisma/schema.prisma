@@ -1,0 +1,18 @@
+datasource db {
+  provider  = "postgresql"
+  url       = "postgresql://postgres.orpsfvysbwwtaostrkpi:Lohan1551ric%40rdo@aws-1-eu-west-3.pooler.supabase.com:6543/postgres?pgbouncer=true"
+  directUrl = "postgresql://postgres.orpsfvysbwwtaostrkpi:Lohan1551ric%40rdo@aws-1-eu-west-3.pooler.supabase.com:5432/postgres"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id    Int     @id @default(autoincrement())
+  email String  @unique
+  name  String
+  password String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
