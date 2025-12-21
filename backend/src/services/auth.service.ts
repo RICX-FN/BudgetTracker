@@ -2,6 +2,8 @@ import { UserRepository } from "../repositories/user.repository";
 import bcrypt from "bcryptjs";
 import { generateToken } from "../utils/jwt";
 import { RegisterInput, LoginInput } from "../schemas/auth.schemas";
+import { email } from "zod";
+import { create } from "domain";
 
 export class AuthService {
   private userRepository: UserRepository;
@@ -59,6 +61,21 @@ export class AuthService {
         name: user.name,
       },
       token,
+    };
+  }
+
+  async getProfile(userId: number) {
+    const user = await this.userRepository.findById(userId);
+
+    if (!user) {
+      throw new Error("Usuário não encontrado");
+    }
+
+    return {
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      createdAt: user.createdAt,
     };
   }
 

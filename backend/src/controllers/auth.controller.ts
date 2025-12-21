@@ -40,4 +40,20 @@ export class AuthController {
       });
     }
   }
+
+  async getProfile(req: any, res:Response) {
+    try {
+        const userId = req.userId;
+        const profile = await this.authService.getProfile(userId);
+
+        res.status(200).json({
+            message: "Perfil recuperado com sucesso",
+            data: profile,
+        });
+    } catch (error: any) {
+        res.status(400).json({
+            message: error.message || "Erro ao buscar perfil",
+        });
+    }
+  }
 }
