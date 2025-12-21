@@ -1,71 +1,65 @@
-import { PrismaClient } from "@prisma/client";
+import { UserRepository } from "../repositories/user.repository";
 import bcrypt from "bcryptjs";
 import { generateToken } from "../utils/jwt";
-import { RegisterInput, LoginInput } from "../schemas/auth.schema";
+import { RegisterInput, LoginInput } from "../schemas/auth.schemas";
 
-const prisma = new PrismaClient();
+export class AuthService {
+  private userRepository: UserRepository;
 
-export const registerService = async (data: RegisterInput) => {
-  // Verificar se email já existe
-  const userExists = await prisma.user.findUnique({
-    where: { email: data.email },
-  });
-
-  if (userExists) {
-    throw new Error("Email já cadastrado");
+  constructor() {
+    this.userRepository = new UserRepository();
   }
 
-  // Hash da senha
-  const hashedPassword = await bcrypt.hash(data.password, 10);
+  async register(data: RegisterInput) {
+    const userExists = await this.userRepository.findByEmail(data.email);
 
-  // Criar usuário
-  const user = await prisma.user.create({
-    data: {
-      email: data.email,
-      name: data.name,
-      password: hashedPassword,
-    },
-  });
+    if (userExists) {
+      throw new Error("Email já cadastrado");
+    }
 
-  // Gerar token
-  const token = generateToken(user.id);
+    const hashedPassword = await bcrypt.hash(data.password, 10);
 
-  return {
-    user: {
-      id: user.id,
-      email: user.email,
-      name: user.name,
-    },
-    token,
-  };
-};
+    const user = await this.userRepository.create(
+      data.email,
+      data.name,
+      hashedPassword
+    );
 
-export const loginService = async (data: LoginInput) => {
-  // Procurar usuário por email
-  const user = await prisma.user.findUnique({
-    where: { email: data.email },
-  });
+    const token = generateToken(user.id);
 
-  if (!user) {
-    throw new Error("Email ou senha inválidos");
+    return {
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+      },
+      token,
+    };
   }
 
-  // Verificar senha
-  const passwordMatch = await bcrypt.compare(data.password, user.password);
+  async login(data: LoginInput) {
+    const user = await this.userRepository.findByEmail(data.email);
 
-  if (!passwordMatch) {
-    throw new Error("Email ou senha inválidos");
+    if (!user) {
+      throw new Error("Email ou senha inválidos");
+    }
+
+    const passwordMatch = await bcrypt.compare(data.password, user.password);
+
+    if (!passwordMatch) {
+      throw new Error("Email ou senha inválidos");
+    }
+
+    const token = generateToken(user.id);
+
+    return {
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+      },
+      token,
+    };
   }
 
-  // Gerar token
-  const token = generateToken(user.id);
-
-  return {
-    user: {
-      id: user.id,
-      email: user.email,
-      name: user.name,
-    },
-    token,
-  };
-};
+}
