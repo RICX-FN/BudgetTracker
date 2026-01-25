@@ -109,29 +109,27 @@ export const Dashboard = () => {
     }
   };
 
-  const handleAddCarteira = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      await axios.post(
-        `${API_URL}/carteiras`,
-        carteiraForm,
-        { headers: headers() }
-      );
-      setCarteiraForm({
-        nome_carteira: "",
-        cor: cores[0],
-        saldo: 0,
-      });
-      setShowAddCarteira(false);
-      carregarCarteiras();
-    } catch (err: any) {
-      setError(err.response?.data?.error || "Erro ao criar carteira");
-    }
-  };
-
   const handleAddOperacao = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedCarteira) return;
+
+    const novoSaldo = selectedCarteira.saldo +
+      (operacaoForm.tipo === "receita" ? operacaoForm.valor : -operacaoForm.valor);
+
+    // Se vai ficar negativo, pedir confirmação
+    if (novoSaldo < 0) {
+      const confirmed = window.confirm(
+        `⚠️ AVISO: O saldo ficará NEGATIVO!\n\n` +
+        `Saldo atual: ${Number(selectedCarteira.saldo).toFixed(2)}\n` +
+        `Movimento: ${operacaoForm.tipo === "despesa" ? "-" : "+"} ${Number(operacaoForm.valor).toFixed(2)}\n` +
+        `Novo saldo: ${Number(novoSaldo).toFixed(2)}\n\n` +
+        `Deseja continuar mesmo assim?`
+      );
+
+      if (!confirmed) {
+        return;
+      }
+    }
 
     try {
       await axios.post(
@@ -181,6 +179,42 @@ export const Dashboard = () => {
       } catch (err: any) {
         setError(err.response?.data?.error || "Erro ao deletar operação");
       }
+    }
+  };
+
+  const handleDeleteCarteira = async (id: number) => {
+    if (window.confirm("Tem certeza que deseja remover esta carteira?")) {
+      try {
+        await axios.delete(`${API_URL}/carteiras/${id}`, { headers: headers() });
+        setSelectedCarteira(null);
+        carregarCarteiras();
+      } catch (err: any) {
+        setError(err.response?.data?.error || "Erro ao deletar carteira");
+      }
+    }
+  };
+
+  const handleAddCarteira = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (carteiras.length >= 4) {
+      setError("Limite de 4 carteiras atingido");
+      return;
+    }
+    try {
+      await axios.post(
+        `${API_URL}/carteiras`,
+        carteiraForm,
+        { headers: headers() }
+      );
+      setCarteiraForm({
+        nome_carteira: "",
+        cor: cores[0],
+        saldo: 0,
+      });
+      setShowAddCarteira(false);
+      carregarCarteiras();
+    } catch (err: any) {
+      setError(err.response?.data?.error || "Erro ao criar carteira");
     }
   };
 
@@ -250,6 +284,11 @@ export const Dashboard = () => {
               <button
                 onClick={() => setShowAddCarteira(true)}
                 className="carteiras-add-btn"
+                disabled={carteiras.length >= 4}
+                style={{
+                  opacity: carteiras.length >= 4 ? 0.5 : 1,
+                  cursor: carteiras.length >= 4 ? 'not-allowed' : 'pointer',
+                }}
               >
                 +
               </button>
@@ -265,15 +304,62 @@ export const Dashboard = () => {
                     className="cartao"
                     style={{
                       backgroundColor: mapColorClass(carteira.cor),
+                      position: 'relative',
                     }}
                   >
+                    {/* Botão de Delete */}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDeleteCarteira(carteira.id);
+                      }}
+                      style={{
+                        position: 'absolute',
+                        bottom: '0.5rem',
+                        right: '0.5rem',
+                        background: 'rgba(0, 0, 0, 0.4)',
+                        border: 'none',
+                        color: 'var(--color-white)',
+                        width: '1.75rem',
+                        height: '1.75rem',
+                        borderRadius: '50%',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '1.125rem',
+                        zIndex: 10,
+                        transition: 'all 0.2s ease',
+                      }}
+                      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'rgba(220, 38, 38, 0.8)')}
+                      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'rgba(0, 0, 0, 0.4)')}
+                      title="Excluir carteira"
+                    >
+                      🗑️
+                    </button>
+
                     <div className="cartao-decoration">♦</div>
 
-                    {/* Nome do Cartão */}
+                    {/* Nome do Cartão e Descrição */}
                     <div className="cartao-content">
                       <p className="cartao-label">Carteira</p>
                       <p className="cartao-name">
                         {carteira.nome_carteira.toUpperCase()}
+                      </p>
+                      <p style={{
+                        fontSize: '0.8rem',
+                        marginTop: '0.75rem',
+                        opacity: 0.85,
+                        fontWeight: 400,
+                        maxWidth: '90%',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                      }}>
+                        {carteira.saldo >= 0
+                          ? `Saldo disponível: ${Number(carteira.saldo).toFixed(2)}`
+                          : `Saldo em débito: ${Number(carteira.saldo).toFixed(2)}`
+                        }
                       </p>
                     </div>
                   </div>
@@ -285,33 +371,42 @@ export const Dashboard = () => {
           {/* Conteúdo Principal - Direita */}
           {selectedCarteira && (
             <div className="dashboard-content">
-              {/* Título e Saldo */}
+              {/* Título */}
               <div className="carteira-header">
                 <div className="carteira-header-flex">
-                  <div className="carteira-title">
-                    <h2>{selectedCarteira.nome_carteira}</h2>
-                    <p className="carteira-info">
-                      Cartões: {carteiras.length}
-                    </p>
-                  </div>
-                  <div className="carteira-saldo-section">
+
+                </div>
+              </div>
+
+              {/* Seção Adicionar Operação */}
+              <div className="operacoes-form">
+                <div className="carteira-title">
+                  <h2>{selectedCarteira.nome_carteira}</h2>
+                </div>
+                <div className="operacoes-form-header">
+                  <h3>Adicionar uma operação</h3>
+                  <div className="form-header-controls">
                     <button
                       onClick={() => setShowUpdateSaldo(true)}
                       className="carteira-saldo-btn"
                     >
                       Atualizar Saldo
                     </button>
-                    <p className="carteira-saldo-label">SALDO:</p>
-                    <p className="carteira-saldo-value">
-                      ${Number(selectedCarteira.saldo).toFixed(2)}kz
-                    </p>
+                    <div className="carteira-saldo-info">
+                      <p className="carteira-saldo-label">SALDO:</p>
+                      <p
+                        className="carteira-saldo-value"
+                        style={{
+                          color: Number(selectedCarteira.saldo) < 0
+                            ? 'var(--color-red-400)'
+                            : 'var(--color-white)'
+                        }}
+                      >
+                        ${Number(selectedCarteira.saldo).toFixed(2)}kz
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </div>
-
-              {/* Seção Adicionar Operação */}
-              <div className="operacoes-form">
-                <h3>Adicionar uma operação</h3>
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -322,7 +417,7 @@ export const Dashboard = () => {
                   <div className="form-group">
                     <input
                       type="text"
-                      placeholder="Descrição"
+                      placeholder="BIC / Descrição"
                       required
                       value={operacaoForm.descricao}
                       onChange={(e) =>
@@ -402,7 +497,12 @@ export const Dashboard = () => {
                                 {operacao.descricao}
                               </p>
                             </td>
-                            <td style={{ fontWeight: 600, color: 'var(--color-white)' }}>
+                            <td style={{
+                              fontWeight: 600,
+                              color: operacao.tipo === "despesa"
+                                ? 'var(--color-red-400)'
+                                : 'var(--color-green-400)'
+                            }}>
                               {operacao.tipo === "despesa" ? "- " : "+ "}
                               {Number(operacao.valor).toFixed(2)}
                             </td>
