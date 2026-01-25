@@ -13,6 +13,32 @@ model User {
   email String  @unique
   name  String
   password String
+  carteiras Carteira[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Carteira {
+  id    Int     @id @default(autoincrement())
+  nome_carteira String
+  userId Int
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cor String @default("bg-blue-500")
+  saldo Decimal @default(0)
+  operacoes Operacao[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Operacao {
+  id    Int     @id @default(autoincrement())
+  title String
+  descricao String
+  valor Decimal
+  tipo String @default("despesa")
+  carteiraId Int
+  carteira Carteira @relation(fields: [carteiraId], references: [id], onDelete: Cascade)
+  data DateTime @default(now())
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
