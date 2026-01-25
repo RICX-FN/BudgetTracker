@@ -1,0 +1,131 @@
+/* Login Page Styles */
+.login-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #111827 0%, #1f2937 50%, #000000 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.login-container {
+  width: 100%;
+  max-width: 28rem;
+}
+
+.login-card {
+  background-color: var(--color-gray-800);
+  border-radius: 0.5rem;
+  box-shadow: 0 20px 25px rgba(0, 0, 0, 0.3);
+  padding: 2rem;
+  border: 1px solid var(--color-gray-700);
+}
+
+.login-header {
+  text-align: center;
+}
+
+.login-title {
+  font-size: 1.875rem;
+  font-weight: bold;
+  color: var(--color-white);
+  margin-bottom: 0.5rem;
+}
+
+.login-subtitle {
+  color: var(--color-gray-400);
+  margin-bottom: 2rem;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.login-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.login-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-gray-300);
+}
+
+.login-input {
+  width: 100%;
+  padding: 0.5rem 1rem;
+  background-color: var(--color-gray-700);
+  border: 1px solid var(--color-gray-600);
+  border-radius: 0.5rem;
+  color: var(--color-white);
+}
+
+.login-input::placeholder {
+  color: var(--color-gray-400);
+}
+
+.login-input:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--color-blue-500);
+  border-color: var(--color-blue-500);
+}
+
+.login-error {
+  background-color: rgba(220, 38, 38, 0.2);
+  border: 1px solid var(--color-red-600);
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.login-error p {
+  color: var(--color-red-400);
+}
+
+.login-submit-btn {
+  width: 100%;
+  background-color: var(--color-blue-600);
+  color: var(--color-white);
+  font-weight: 600;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  border: none;
+  cursor: pointer;
+  margin-top: 1.5rem;
+  transition: all 0.2s ease;
+}
+
+.login-submit-btn:hover {
+  background-color: var(--color-blue-700);
+}
+
+.login-submit-btn:disabled {
+  background-color: var(--color-blue-800);
+  cursor: not-allowed;
+}
+
+.login-footer {
+  margin-top: 1.5rem;
+  text-align: center;
+}
+
+.login-footer p {
+  color: var(--color-gray-400);
+}
+
+.login-toggle-btn {
+  background: none;
+  border: none;
+  color: var(--color-blue-500);
+  cursor: pointer;
+  margin-left: 0.25rem;
+  transition: color 0.2s ease;
+}
+
+.login-toggle-btn:hover {
+  color: var(--color-blue-400);
+}

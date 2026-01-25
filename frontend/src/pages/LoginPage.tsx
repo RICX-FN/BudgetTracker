@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import "../styles/LoginPage.css";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3333/api";
 
@@ -79,31 +80,27 @@ export const LoginPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-black flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        <div className="bg-gray-800 rounded-lg shadow-2xl p-8 border border-gray-700">
-          <h1 className="text-3xl font-bold text-white mb-2 text-center">
-            Budget Tracker
-          </h1>
-          <p className="text-gray-400 text-center mb-8">
-            Controle suas despesas com facilidade
-          </p>
+    <div className="login-page">
+      <div className="login-container">
+        <div className="login-card">
+          <div className="login-header">
+            <h1 className="login-title">Budget Tracker</h1>
+            <p className="login-subtitle">Controle suas despesas com facilidade</p>
+          </div>
 
           {error && (
-            <div className="bg-red-500 bg-opacity-20 border border-red-500 rounded-lg p-3 mb-6">
-              <p className="text-red-400">{error}</p>
+            <div className="login-error">
+              <p>{error}</p>
             </div>
           )}
 
           <form
             onSubmit={isLogin ? handleLoginSubmit : handleRegisterSubmit}
-            className="space-y-4"
+            className="login-form"
           >
             {!isLogin && (
-              <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">
-                  Nome
-                </label>
+              <div className="login-input-group">
+                <label className="login-label">Nome</label>
                 <input
                   type="text"
                   required
@@ -111,16 +108,14 @@ export const LoginPage = () => {
                   onChange={(e) =>
                     setRegisterData({ ...registerData, name: e.target.value })
                   }
-                  className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="login-input"
                   placeholder="Seu nome"
                 />
               </div>
             )}
 
-            <div>
-              <label className="block text-sm font-medium text-gray-300 mb-2">
-                Email
-              </label>
+            <div className="login-input-group">
+              <label className="login-label">Email</label>
               <input
                 type="email"
                 required
@@ -129,19 +124,17 @@ export const LoginPage = () => {
                   isLogin
                     ? setLoginData({ ...loginData, email: e.target.value })
                     : setRegisterData({
-                        ...registerData,
-                        email: e.target.value,
-                      })
+                      ...registerData,
+                      email: e.target.value,
+                    })
                 }
-                className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="login-input"
                 placeholder="seu@email.com"
               />
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-300 mb-2">
-                Senha
-              </label>
+            <div className="login-input-group">
+              <label className="login-label">Senha</label>
               <input
                 type="password"
                 required
@@ -150,20 +143,18 @@ export const LoginPage = () => {
                   isLogin
                     ? setLoginData({ ...loginData, password: e.target.value })
                     : setRegisterData({
-                        ...registerData,
-                        password: e.target.value,
-                      })
+                      ...registerData,
+                      password: e.target.value,
+                    })
                 }
-                className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="login-input"
                 placeholder="••••••••"
               />
             </div>
 
             {!isLogin && (
-              <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">
-                  Confirmar Senha
-                </label>
+              <div className="login-input-group">
+                <label className="login-label">Confirmar Senha</label>
                 <input
                   type="password"
                   required
@@ -174,7 +165,7 @@ export const LoginPage = () => {
                       confirmPassword: e.target.value,
                     })
                   }
-                  className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="login-input"
                   placeholder="••••••••"
                 />
               </div>
@@ -183,7 +174,7 @@ export const LoginPage = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-800 text-white font-semibold py-2 px-4 rounded-lg transition duration-200 mt-6"
+              className="login-submit-btn"
             >
               {loading
                 ? "Carregando..."
@@ -193,15 +184,15 @@ export const LoginPage = () => {
             </button>
           </form>
 
-          <div className="mt-6 text-center">
-            <p className="text-gray-400">
+          <div className="login-footer">
+            <p>
               {isLogin ? "Não tem conta?" : "Já tem conta?"}
               <button
                 onClick={() => {
                   setIsLogin(!isLogin);
                   setError("");
                 }}
-                className="text-blue-400 hover:text-blue-300 ml-2 font-semibold"
+                className="login-toggle-btn"
               >
                 {isLogin ? "Registrar aqui" : "Entrar"}
               </button>
