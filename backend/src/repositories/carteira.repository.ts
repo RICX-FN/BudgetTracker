@@ -9,7 +9,7 @@ export class CarteiraRepository {
     cor: string,
     saldo: number = 0
   ) {
-    return await prisma.Carteira.create({
+    return await prisma.carteira.create({
       data: {
         nome_carteira,
         userId,
@@ -20,7 +20,7 @@ export class CarteiraRepository {
   }
 
   async findById(id: number) {
-    return await prisma.Carteira.findUnique({
+    return await prisma.carteira.findUnique({
       where: { id },
       include: {
         operacoes: {
@@ -31,7 +31,7 @@ export class CarteiraRepository {
   }
 
   async findByUserId(userId: number) {
-    return await prisma.Carteira.findMany({
+    return await prisma.carteira.findMany({
       where: { userId },
       include: {
         operacoes: {
@@ -46,14 +46,14 @@ export class CarteiraRepository {
     id: number,
     data: { nome_carteira?: string; cor?: string; saldo?: number }
   ) {
-    return await prisma.Carteira.update({
+    return await prisma.carteira.update({
       where: { id },
       data,
     });
   }
 
   async delete(id: number) {
-    return await prisma.Carteira.delete({
+    return await prisma.carteira.delete({
       where: { id },
     });
   }
