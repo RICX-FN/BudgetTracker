@@ -133,7 +133,7 @@ export const Dashboard = () => {
 
     try {
       await axios.post(
-        `${API_URL}/operacoes`,
+        `${API_URL}operacoes`,
         {
           ...operacaoForm,
           carteiraId: selectedCarteira.id,
@@ -159,7 +159,7 @@ export const Dashboard = () => {
 
     try {
       await axios.patch(
-        `${API_URL}/carteiras/${selectedCarteira.id}/saldo`,
+        `${API_URL}carteiras/${selectedCarteira.id}/saldo`,
         { saldo: novoSaldo },
         { headers: headers() }
       );
@@ -174,7 +174,7 @@ export const Dashboard = () => {
   const handleDeleteOperacao = async (id: number) => {
     if (window.confirm("Tem certeza que deseja remover esta operação?")) {
       try {
-        await axios.delete(`${API_URL}/operacoes/${id}`, { headers: headers() });
+        await axios.delete(`${API_URL}operacoes/${id}`, { headers: headers() });
         carregarCarteiras();
       } catch (err: any) {
         setError(err.response?.data?.error || "Erro ao deletar operação");
@@ -185,7 +185,7 @@ export const Dashboard = () => {
   const handleDeleteCarteira = async (id: number) => {
     if (window.confirm("Tem certeza que deseja remover esta carteira?")) {
       try {
-        await axios.delete(`${API_URL}/carteiras/${id}`, { headers: headers() });
+        await axios.delete(`${API_URL}carteiras/${id}`, { headers: headers() });
         setSelectedCarteira(null);
         carregarCarteiras();
       } catch (err: any) {
@@ -202,7 +202,7 @@ export const Dashboard = () => {
     }
     try {
       await axios.post(
-        `${API_URL}/carteiras`,
+        `${API_URL}carteiras`,
         carteiraForm,
         { headers: headers() }
       );
