@@ -64,7 +64,7 @@ export const LoginPage = () => {
     setLoading(true);
 
     try {
-      const response = await axios.post(`${API_URL}/auth/register`, {
+      const response = await axios.post(`${API_URL}api/auth/register`, {
         email: registerData.email,
         password: registerData.password,
         name: registerData.name,
