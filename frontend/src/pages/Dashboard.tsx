@@ -3,7 +3,7 @@ import axios from "axios";
 import { Modal } from "../components/Modal";
 import "../styles/Dashboard.css";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3333/api";
+const API_URL = import.meta.env.VITE_API_URL;
 
 interface Carteira {
   id: number;
