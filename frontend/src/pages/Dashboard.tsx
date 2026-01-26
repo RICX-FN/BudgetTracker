@@ -247,7 +247,7 @@ export const Dashboard = () => {
       {/* Header */}
       <header className="dashboard-header">
         <div className="dashboard-header-content">
-          <h1>Budget Tracker</h1>
+          <h1>Btracky</h1>
           <div className="dashboard-header-user">
             <span>{currentUser.name}</span>
             <button
@@ -280,7 +280,7 @@ export const Dashboard = () => {
           {/* Cartões - Lateral Esquerda */}
           <div className="carteiras-sidebar">
             <div className="carteiras-header">
-              <h2>Minhas carteiras</h2>
+              <h2>Minha carteira</h2>
               <button
                 onClick={() => setShowAddCarteira(true)}
                 className="carteiras-add-btn"
