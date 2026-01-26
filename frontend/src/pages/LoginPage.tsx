@@ -41,7 +41,7 @@ export const LoginPage = () => {
     setLoading(true);
 
     try {
-      const response = await axios.post(`${API_URL}/auth/login`, loginData);
+      const response = await axios.post(`${API_URL}api/auth/login`, loginData);
       localStorage.setItem("token", response.data.token);
       localStorage.setItem("user", JSON.stringify(response.data.user));
       navigate("/dashboard");

@@ -93,7 +93,7 @@ export const Dashboard = () => {
   const carregarCarteiras = async () => {
     try {
       setLoading(true);
-      const response = await axios.get(`${API_URL}/carteiras`, {
+      const response = await axios.get(`${API_URL}api/auth/carteiras`, {
         headers: headers(),
       });
       setCarteiras(response.data);
