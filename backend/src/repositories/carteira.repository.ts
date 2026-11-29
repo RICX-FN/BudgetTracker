@@ -1,6 +1,4 @@
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import { prisma } from "../utils/prisma";
 
 export class CarteiraRepository {
   async create(
@@ -16,6 +14,18 @@ export class CarteiraRepository {
         cor,
         saldo,
       },
+      include: {
+        operacoes: {
+          include: { categoria: true },
+          orderBy: { data: "desc" },
+        },
+        dividas: {
+          orderBy: { createdAt: "desc" },
+        },
+        categorias: {
+          orderBy: { nome: "asc" },
+        },
+      },
     });
   }
 
@@ -24,7 +34,14 @@ export class CarteiraRepository {
       where: { id },
       include: {
         operacoes: {
+          include: { categoria: true },
           orderBy: { data: "desc" },
+        },
+        dividas: {
+          orderBy: { createdAt: "desc" },
+        },
+        categorias: {
+          orderBy: { nome: "asc" },
         },
       },
     });
@@ -33,10 +50,17 @@ export class CarteiraRepository {
   async findByUserId(userId: number) {
     return await prisma.carteira.findMany({
       where: { userId },
+      orderBy: { createdAt: "asc" },
       include: {
         operacoes: {
+          include: { categoria: true },
           orderBy: { data: "desc" },
-          take: 5,
+        },
+        dividas: {
+          orderBy: { createdAt: "desc" },
+        },
+        categorias: {
+          orderBy: { nome: "asc" },
         },
       },
     });
@@ -49,6 +73,18 @@ export class CarteiraRepository {
     return await prisma.carteira.update({
       where: { id },
       data,
+      include: {
+        operacoes: {
+          include: { categoria: true },
+          orderBy: { data: "desc" },
+        },
+        dividas: {
+          orderBy: { createdAt: "desc" },
+        },
+        categorias: {
+          orderBy: { nome: "asc" },
+        },
+      },
     });
   }
 

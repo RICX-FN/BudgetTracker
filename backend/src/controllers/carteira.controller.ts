@@ -1,5 +1,12 @@
-import { Request, Response } from "express";
+import { Response } from "express";
+import { AuthRequest } from "../middleware/auth.middleware";
 import { CarteiraService } from "../services/carteira.service";
+import {
+  createCarteiraSchema,
+  updateCarteiraSchema,
+  updateSaldoSchema,
+} from "../schemas/finance.schemas";
+import { handleControllerError, parsePositiveInt } from "../utils/errors";
 
 export class CarteiraController {
   private carteiraService: CarteiraService;
@@ -8,88 +15,88 @@ export class CarteiraController {
     this.carteiraService = new CarteiraService();
   }
 
-  async criar(req: Request, res: Response) {
+  async criar(req: AuthRequest, res: Response) {
     try {
-      const { nome_carteira, cor, saldo } = req.body;
-      const userId = (req as any).userId;
+      const data = createCarteiraSchema.parse(req.body);
+      const userId = req.userId!;
 
       const carteira = await this.carteiraService.criarCarteira(
-        nome_carteira,
+        data.nome_carteira,
         userId,
-        cor,
-        saldo
+        data.cor,
+        data.saldo
       );
 
-      res.status(201).json(carteira);
-    } catch (error: any) {
-      res.status(400).json({ error: error.message });
+      return res.status(201).json(carteira);
+    } catch (error) {
+      return handleControllerError(res, error, "Erro ao criar carteira");
     }
   }
 
-  async obter(req: Request, res: Response) {
+  async obter(req: AuthRequest, res: Response) {
     try {
-      const { id } = req.params;
-      const carteira = await this.carteiraService.obterCarteira(Number(id));
-      res.json(carteira);
-    } catch (error: any) {
-      res.status(404).json({ error: error.message });
+      const id = parsePositiveInt(req.params.id, "ID da carteira");
+      const userId = req.userId!;
+      const carteira = await this.carteiraService.obterCarteira(id, userId);
+      return res.json(carteira);
+    } catch (error) {
+      return handleControllerError(res, error, "Erro ao buscar carteira");
     }
   }
 
-  async obterTodasDoUsuario(req: Request, res: Response) {
+  async obterTodasDoUsuario(req: AuthRequest, res: Response) {
     try {
-      const userId = (req as any).userId;
+      const userId = req.userId!;
       const carteiras =
         await this.carteiraService.obterCarteirasDoUsuario(userId);
-      res.json(carteiras);
-    } catch (error: any) {
-      res.status(400).json({ error: error.message });
+      return res.json(carteiras);
+    } catch (error) {
+      return handleControllerError(res, error, "Erro ao listar carteiras");
     }
   }
 
-  async atualizar(req: Request, res: Response) {
+  async atualizar(req: AuthRequest, res: Response) {
     try {
-      const { id } = req.params;
-      const { nome_carteira, cor, saldo } = req.body;
+      const id = parsePositiveInt(req.params.id, "ID da carteira");
+      const userId = req.userId!;
+      const data = updateCarteiraSchema.parse(req.body);
 
-      const carteira = await this.carteiraService.atualizarCarteira(Number(id), {
-        nome_carteira,
-        cor,
-        saldo,
-      });
-
-      res.json(carteira);
-    } catch (error: any) {
-      res.status(400).json({ error: error.message });
+      const carteira = await this.carteiraService.atualizarCarteira(
+        id,
+        userId,
+        data
+      );
+      return res.json(carteira);
+    } catch (error) {
+      return handleControllerError(res, error, "Erro ao atualizar carteira");
     }
   }
 
-  async atualizarSaldo(req: Request, res: Response) {
+  async atualizarSaldo(req: AuthRequest, res: Response) {
     try {
-      const { id } = req.params;
-      const { saldo } = req.body;
-
-      if (saldo === undefined) {
-        return res.status(400).json({ error: "Saldo é obrigatório" });
-      }
+      const id = parsePositiveInt(req.params.id, "ID da carteira");
+      const userId = req.userId!;
+      const { saldo } = updateSaldoSchema.parse(req.body);
 
       const carteira = await this.carteiraService.atualizarSaldo(
-        Number(id),
+        id,
+        userId,
         saldo
       );
-      res.json(carteira);
-    } catch (error: any) {
-      res.status(400).json({ error: error.message });
+      return res.json(carteira);
+    } catch (error) {
+      return handleControllerError(res, error, "Erro ao atualizar saldo");
     }
   }
 
-  async deletar(req: Request, res: Response) {
+  async deletar(req: AuthRequest, res: Response) {
     try {
-      const { id } = req.params;
-      await this.carteiraService.deletarCarteira(Number(id));
-      res.json({ message: "Carteira deletada com sucesso" });
-    } catch (error: any) {
-      res.status(400).json({ error: error.message });
+      const id = parsePositiveInt(req.params.id, "ID da carteira");
+      const userId = req.userId!;
+      await this.carteiraService.deletarCarteira(id, userId);
+      return res.json({ message: "Carteira deletada com sucesso" });
+    } catch (error) {
+      return handleControllerError(res, error, "Erro ao deletar carteira");
     }
   }
 }

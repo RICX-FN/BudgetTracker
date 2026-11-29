@@ -1,6 +1,8 @@
 import { Request, Response } from "express";
 import { AuthService } from "../services/auth.service";
 import { registerSchema, loginSchema } from "../schemas/auth.schemas";
+import { AuthRequest } from "../middleware/auth.middleware";
+import { handleControllerError } from "../utils/errors";
 
 export class AuthController {
   private authService: AuthService;
@@ -13,12 +15,9 @@ export class AuthController {
     try {
       const data = registerSchema.parse(req.body);
       const result = await this.authService.register(data);
-
-      res.status(201).json(result);
-    } catch (error: any) {
-      res.status(400).json({
-        error: error.message || "Erro ao cadastrar usuário",
-      });
+      return res.status(201).json(result);
+    } catch (error) {
+      return handleControllerError(res, error, "Erro ao cadastrar usuário");
     }
   }
 
@@ -26,28 +25,22 @@ export class AuthController {
     try {
       const data = loginSchema.parse(req.body);
       const result = await this.authService.login(data);
-
-      res.status(200).json(result);
-    } catch (error: any) {
-      res.status(400).json({
-        error: error.message || "Erro ao fazer login",
-      });
+      return res.status(200).json(result);
+    } catch (error) {
+      return handleControllerError(res, error, "Erro ao fazer login");
     }
   }
 
-  async getProfile(req: any, res: Response) {
+  async getProfile(req: AuthRequest, res: Response) {
     try {
-      const userId = req.userId;
+      const userId = req.userId!;
       const profile = await this.authService.getProfile(userId);
-
-      res.status(200).json({
+      return res.status(200).json({
         message: "Perfil recuperado com sucesso",
         data: profile,
       });
-    } catch (error: any) {
-      res.status(400).json({
-        message: error.message || "Erro ao buscar perfil",
-      });
+    } catch (error) {
+      return handleControllerError(res, error, "Erro ao buscar perfil");
     }
   }
 }

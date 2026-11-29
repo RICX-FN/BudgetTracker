@@ -9,36 +9,76 @@ generator client {
 }
 
 model User {
-  id    Int     @id @default(autoincrement())
-  email String  @unique
-  name  String
-  password String
-  carteiras Carteira[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id         Int         @id @default(autoincrement())
+  email      String      @unique
+  name       String
+  password   String
+  carteiras  Carteira[]
+  categorias Categoria[]
+  dividas    Divida[]
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
 }
 
 model Carteira {
-  id    Int     @id @default(autoincrement())
+  id            Int         @id @default(autoincrement())
   nome_carteira String
-  userId Int
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  cor String @default("bg-blue-500")
-  saldo Decimal @default(0)
-  operacoes Operacao[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  userId        Int
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cor           String      @default("#3b82f6")
+  saldo         Decimal     @default(0)
+  operacoes     Operacao[]
+  categorias    Categoria[]
+  dividas       Divida[]
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+model Categoria {
+  id           Int        @id @default(autoincrement())
+  nome         String
+  cor          String     @default("#3b82f6")
+  icone        String     @default("tag")
+  valorAlocado Decimal    @default(0)
+  userId       Int
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  carteiraId   Int?
+  carteira     Carteira?  @relation(fields: [carteiraId], references: [id], onDelete: Cascade)
+  operacoes    Operacao[]
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+}
+
+model Divida {
+  id             Int       @id @default(autoincrement())
+  devedor        String
+  descricao      String
+  valor          Decimal
+  tipo           String    @default("a_receber")
+  status         String    @default("pendente")
+  dataVencimento DateTime?
+  dataQuitacao   DateTime?
+  userId         Int
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  carteiraId     Int
+  carteira       Carteira  @relation(fields: [carteiraId], references: [id], onDelete: Cascade)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 }
 
 model Operacao {
-  id    Int     @id @default(autoincrement())
-  title String
-  descricao String
-  valor Decimal
-  tipo String @default("despesa")
-  carteiraId Int
-  carteira Carteira @relation(fields: [carteiraId], references: [id], onDelete: Cascade)
-  data DateTime @default(now())
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id             Int        @id @default(autoincrement())
+  title          String
+  descricao      String
+  valor          Decimal
+  tipo           String     @default("despesa")
+  status         String     @default("concluida")
+  carteiraId     Int
+  carteira       Carteira   @relation(fields: [carteiraId], references: [id], onDelete: Cascade)
+  categoriaId    Int?
+  categoria      Categoria? @relation(fields: [categoriaId], references: [id], onDelete: SetNull)
+  data           DateTime   @default(now())
+  dataEfetivacao DateTime?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
 }

@@ -15,25 +15,26 @@ export const authMiddleware = (
 
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
       return res.status(401).json({
+        error: "Token não fornecido",
         message: "Token não fornecido",
       });
     }
 
     const token = authHeader.substring(7);
-
     const decoded = verifyToken(token);
 
     if (!decoded) {
       return res.status(401).json({
-        message: "Token invalido ou expirado",
+        error: "Token inválido ou expirado",
+        message: "Token inválido ou expirado",
       });
     }
 
     req.userId = decoded.userId;
-
     next();
-  } catch (error) {
-    res.status(401).json({
+  } catch {
+    return res.status(401).json({
+      error: "Erro ao verificar token",
       message: "Erro ao verificar token",
     });
   }
